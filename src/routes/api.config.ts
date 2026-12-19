@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { fetchConfigFromDb, saveConfigToDb } from '../server/config.server'
+import { fetchConfigFromDb, publicStudioConfig, saveConfigToDb } from '../server/config.server'
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -17,32 +17,14 @@ export const Route = createFileRoute('/api/config')({
           headers: CORS_HEADERS,
         })
       },
-      GET: async ({ request }) => {
+      GET: async () => {
         try {
           const config = await fetchConfigFromDb()
-          const apiKey = request.headers.get('apikey') || request.headers.get('x-admin-key') || ''
-          const isAuthorizedAdmin =
-            apiKey === 'sb_publishable_EmVnt_9VUQnB2wrBt5U1LA_khOLHLCh' ||
-            apiKey.startsWith('Bearer ') ||
-            request.headers.has('x-admin-request')
-
-          if (isAuthorizedAdmin) {
-            return Response.json(config, {
-              headers: CORS_HEADERS,
-            })
-          }
-
-          // Sanitize sensitive credentials for public web callers
-          const sanitized = { ...config }
-          delete (sanitized as any).miniAppPin
-          delete (sanitized as any).telegramAllowedCredentials
-          delete (sanitized as any).telegramBotToken
-
-          return Response.json(sanitized, {
+          return Response.json(publicStudioConfig(config), {
             headers: CORS_HEADERS,
           })
         } catch (e: any) {
-          return Response.json({ error: e?.message || 'Error en servidor' }, { status: 500, headers: CORS_HEADERS })
+          return Response.json({ error: 'Error en servidor' }, { status: 500, headers: CORS_HEADERS })
         }
       },
       POST: async ({ request }) => {
@@ -89,12 +71,16 @@ export const Route = createFileRoute('/api/config')({
             )
           }
 
+          const secret = process.env.STUDIO_ADMIN_KEY
+          if (!secret || request.headers.get('x-admin-key') !== secret) {
+            return Response.json({ error: 'Acceso denegado' }, { status: 403, headers: CORS_HEADERS })
+          }
           const saved = await saveConfigToDb(body)
           return Response.json(
             {
               ok: true,
               message: 'Configuración del estudio guardada y sincronizada correctamente',
-              config: saved,
+              config: publicStudioConfig(saved),
             },
             {
               headers: CORS_HEADERS,
@@ -102,7 +88,7 @@ export const Route = createFileRoute('/api/config')({
           )
         } catch (e: any) {
           console.error('[API Config POST Error]', e)
-          return Response.json({ error: e?.message || 'Error guardando configuración' }, { status: 500, headers: CORS_HEADERS })
+          return Response.json({ error: 'Error guardando configuración' }, { status: 500, headers: CORS_HEADERS })
         }
       },
     },

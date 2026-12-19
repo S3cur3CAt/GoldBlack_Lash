@@ -13,8 +13,8 @@ import { business } from '#/data/site'
 import appCss from '../styles.css?url'
 
 const fetchLiveConfig = createServerFn({ method: 'GET' }).handler(async () => {
-  const { fetchConfigFromDb } = await import('../server/config.server')
-  return fetchConfigFromDb()
+  const { fetchConfigFromDb, publicStudioConfig } = await import('../server/config.server')
+  return publicStudioConfig(await fetchConfigFromDb())
 })
 
 export const Route = createRootRoute({

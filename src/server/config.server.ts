@@ -38,6 +38,33 @@ export interface StudioConfigData {
   telegramAllowedCredentials?: AuthorizedTelegramUser[]
 }
 
+// Database JSON can contain additional private fields at runtime.
+export function publicStudioConfig(config: StudioConfigData & { siteUrl?: string }) {
+  const field = (value: unknown, fallback = '') => typeof value === 'string' ? value : fallback
+  const effect = config.seasonalEffect
+  return {
+    name: field(config.name),
+    tagline: field(config.tagline),
+    claim: field(config.claim),
+    phoneDisplay: field(config.phoneDisplay),
+    phoneClean: field(config.phoneClean),
+    siteUrl: field(config.siteUrl, fallbackBusiness.siteUrl),
+    email: field(config.email),
+    address: field(config.address),
+    city: field(config.city),
+    postalCode: field(config.postalCode),
+    instagram: field(config.instagram),
+    instagramHandle: field(config.instagramHandle),
+    mapsUrl: field(config.mapsUrl),
+    mapsEmbed: field(config.mapsEmbed),
+    hours: Array.isArray(config.hours)
+      ? config.hours.map(row => ({ days: field(row?.days), time: field(row?.time) }))
+      : [],
+    maintenanceMode: config.maintenanceMode === true,
+    seasonalEffect: typeof effect === 'string' ? effect : undefined,
+  }
+}
+
 let sqlPromise: Promise<any> | null = null
 
 async function getSql() {

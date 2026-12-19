@@ -245,14 +245,14 @@ function Hero() {
         <div className="hero-bento reveal-in reveal-delay">
           <div className="hero-tile hero-tile-side hero-tile-side-left">
             <StudioVisual
-              src="/api/images/pieza-01"
+              src="/galeria/pieza-01.jpg"
               alt="Detalle de un diseño de pestañas clásicas"
             />
           </div>
 
           <div className="hero-tile hero-tile-main">
             <StudioVisual
-              src="/api/images/pieza-04"
+              src="/galeria/pieza-04.jpg"
               alt="Detalle de un diseño de pestañas híbridas"
               priority
             />
@@ -260,7 +260,7 @@ function Hero() {
 
           <div className="hero-tile hero-tile-side hero-tile-side-right">
             <StudioVisual
-              src="/api/images/pieza-05"
+              src="/galeria/pieza-05.jpg"
               alt="Detalle de lifting natural con efecto apertura"
             />
           </div>
@@ -396,7 +396,7 @@ function Experience() {
           <Reveal className="relative mx-auto w-full max-w-md pb-9">
             <div className="overflow-hidden rounded-[2rem] border border-[#ec4899]/30 shadow-panel">
               <StudioVisual
-                src="/api/images/pieza-05"
+                src="/galeria/pieza-05.jpg"
                 alt="Detalle de volumen ruso"
                 label=""
                 className="rounded-none!"
